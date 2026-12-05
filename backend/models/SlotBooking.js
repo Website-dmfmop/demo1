@@ -8,6 +8,7 @@ const slotBookingSchema = new mongoose.Schema({
     timeSlot: { type: String, required: true },
     purpose: { type: String, required: true },
     message: { type: String },
+    declarationAccepted: { type: Boolean, default: false },
     status: { type: String, default: 'Booked' }, // Booked, Confirmed, Completed, Cancelled
     createdAt: { type: Date, default: Date.now }
 });

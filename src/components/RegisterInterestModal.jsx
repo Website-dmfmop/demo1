@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReCAPTCHA from "./ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "./ui/SelfDeclarationCheckbox";
+import { useLanguage } from "../context/LanguageContext";
 
 import { API_URL } from '../config/api';
 
@@ -15,8 +17,10 @@ const countryCodes = [
 ];
 
 export default function RegisterInterestModal({ show, onClose, selectedCourse, t, onSuccess, customSuccessMessage }) {
+  const { language } = useLanguage();
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
   
   const [enrollForm, setEnrollForm] = useState({
     fullName: '',
@@ -45,10 +49,20 @@ export default function RegisterInterestModal({ show, onClose, selectedCourse, t
     }
   }, [enrollForm.dateOfBirth]);
 
+  useEffect(() => {
+    if (!show) {
+      setDeclarationAccepted(false);
+    }
+  }, [show]);
+
   if (!show || !selectedCourse) return null;
 
   const handleEnrollSubmit = async (e) => {
     e.preventDefault();
+    if (!declarationAccepted) {
+        alert(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+        return;
+    }
     if (!captchaToken) {
         alert('Please verify that you are not a robot.');
         return;
@@ -76,6 +90,7 @@ export default function RegisterInterestModal({ show, onClose, selectedCourse, t
         parentContactNumber: enrollForm.parentPhone,
         courseCategory: selectedCourse.category || 'General',
         subCourse: selectedCourse.courseName || 'General',
+        declarationAccepted,
         captchaToken,
       };
 
@@ -97,6 +112,7 @@ export default function RegisterInterestModal({ show, onClose, selectedCourse, t
         }
         
         onClose();
+        setDeclarationAccepted(false);
         // Form resets automatically when unmounted/re-mounted usually, but reset anyway
         setEnrollForm({
           fullName: '', dateOfBirth: '', age: '', gender: '',
@@ -278,6 +294,14 @@ export default function RegisterInterestModal({ show, onClose, selectedCourse, t
                     </div>
                 </div>
             </div>
+
+            <SelfDeclarationCheckbox
+              id="register-interest-self-declaration"
+              checked={declarationAccepted}
+              onChange={setDeclarationAccepted}
+              language={language}
+              className="pt-2"
+            />
 
             <div className="flex justify-center pt-4">
               <ReCAPTCHA

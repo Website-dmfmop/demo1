@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { subPageTranslations } from '../translations/subPages';
 import ReCAPTCHA from "../components/ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "../components/ui/SelfDeclarationCheckbox";
 
 import { API_URL } from '../config/api';
 
@@ -44,6 +45,7 @@ export default function SlotBooking() {
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState('');
     const [captchaToken, setCaptchaToken] = useState(null);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
 
     const [bookedSlots, setBookedSlots] = useState([]);
 
@@ -71,6 +73,10 @@ export default function SlotBooking() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            setError(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+            return;
+        }
         if (!captchaToken) {
             setError(language === 'hi' ? 'कृपया सत्यापित करें कि आप रोबोट नहीं हैं।' : 'Please verify that you are not a robot.');
             return;
@@ -78,7 +84,7 @@ export default function SlotBooking() {
         setSubmitting(true);
         setError('');
         try {
-            const payload = { ...form, captchaToken };
+            const payload = { ...form, declarationAccepted, captchaToken };
             const res = await fetch(`${API_URL}/api/slot-bookings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -87,6 +93,7 @@ export default function SlotBooking() {
             if (res.ok) {
                 setSubmitted(true);
                 setForm(initialForm);
+                setDeclarationAccepted(false);
             } else {
                 const data = await res.json();
                 setError(data.error || 'Booking failed. Please try again.');
@@ -269,6 +276,13 @@ export default function SlotBooking() {
                                     </div>
                                 </div>
                             </div>
+
+                            <SelfDeclarationCheckbox
+                                id="slot-booking-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                language={language}
+                            />
 
                             {/* CAPTCHA */}
                             <div className="flex justify-center">

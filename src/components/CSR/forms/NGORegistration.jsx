@@ -3,11 +3,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import ProgressBar from '../../ui/ProgressBar';
 import Button from '../../ui/Button';
+import SelfDeclarationCheckbox from '../../ui/SelfDeclarationCheckbox';
 
 const THEME_COLOR = '#138808';
 
 const NGORegistration = () => {
     const [step, setStep] = useState(0);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
     const steps = ['Organization Details', 'Impact & Reach', 'Verification'];
     const [formData, setFormData] = useState({
         ngoName: '',
@@ -35,6 +37,10 @@ const NGORegistration = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            alert('Please agree to the self-declaration before submitting.');
+            return;
+        }
         
         const data = new FormData();
         data.append('type', 'ngo');
@@ -45,6 +51,7 @@ const NGORegistration = () => {
         data.append('yearsOfOperation', formData.yearsOfOperation);
         data.append('pastImpact', formData.pastImpact);
         data.append('contactPerson', formData.contactPerson);
+        data.append('declarationAccepted', String(declarationAccepted));
         
         if (formData.supportingDocumentFile) {
             data.append('supportingDocument', formData.supportingDocumentFile);
@@ -67,6 +74,7 @@ const NGORegistration = () => {
                     pastImpact: '',
                     contactPerson: ''
                 });
+                setDeclarationAccepted(false);
                 setStep(0);
             } else {
                 alert("Failed to submit registration.");
@@ -207,6 +215,12 @@ const NGORegistration = () => {
                                     </div>
                                 </div>
                             </div>
+                            <SelfDeclarationCheckbox
+                                id="csr-ngo-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                className="pt-2"
+                            />
                         </div>
                     )}
                 </motion.div>

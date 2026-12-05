@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { subPageTranslations } from '../translations/subPages';
 import ReCAPTCHA from "../components/ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "../components/ui/SelfDeclarationCheckbox";
 
 import { API_URL } from '../config/api';
 
@@ -39,6 +40,7 @@ export default function BecomePartner() {
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState('');
     const [captchaToken, setCaptchaToken] = useState(null);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
 
     const handleChange = (e) => {
         setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -46,6 +48,10 @@ export default function BecomePartner() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            setError(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+            return;
+        }
         if (!captchaToken) {
             setError(language === 'hi' ? 'कृपया सत्यापित करें कि आप रोबोट नहीं हैं।' : 'Please verify that you are not a robot.');
             return;
@@ -56,6 +62,7 @@ export default function BecomePartner() {
             const formData = new FormData();
             Object.entries(form).forEach(([key, val]) => formData.append(key, val));
             if (pdfFile) formData.append('pdfFile', pdfFile);
+            formData.append('declarationAccepted', String(declarationAccepted));
             formData.append('captchaToken', captchaToken);
 
             const res = await fetch(`${API_URL}/api/partner-requests`, {
@@ -66,6 +73,7 @@ export default function BecomePartner() {
                 setSubmitted(true);
                 setForm(initialForm);
                 setPdfFile(null);
+                setDeclarationAccepted(false);
             } else {
                 const data = await res.json();
                 setError(data.error || 'Submission failed: ' + JSON.stringify(data));
@@ -308,6 +316,13 @@ export default function BecomePartner() {
                                     <p className="font-medium text-sm">{error}</p>
                                 </div>
                             )}
+
+                            <SelfDeclarationCheckbox
+                                id="partner-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                language={language}
+                            />
 
                             {/* CAPTCHA */}
                             <div className="flex justify-center">

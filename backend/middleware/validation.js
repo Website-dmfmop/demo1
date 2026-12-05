@@ -37,4 +37,6 @@ const verifyCaptcha = async (req, res, next) => {
     }
 };
 
-module.exports = { validateObjectId, verifyCaptcha };
+const isDeclarationAccepted = (value) => value === true || value === 'true';
+
+module.exports = { validateObjectId, verifyCaptcha, isDeclarationAccepted };

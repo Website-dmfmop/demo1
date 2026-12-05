@@ -21,6 +21,7 @@ const admissionSchema = new mongoose.Schema({
     amountPaid: { type: Number, default: 0 },
     paymentStatus: { type: String, default: 'Pending' },
     status: { type: String, default: 'Pending', enum: ['Pending', 'Under Review', 'Approved', 'Rejected'] },
+    declarationAccepted: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now }
 });
 

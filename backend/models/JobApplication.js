@@ -7,6 +7,7 @@ const jobApplicationSchema = new mongoose.Schema({
     email: { type: String, required: true },
     phone: { type: String, required: true },
     message: { type: String },
+    declarationAccepted: { type: Boolean, default: false },
     status: { type: String, default: 'Pending' } // Pending, Reviewed, Rejected
 }, { timestamps: true });
 

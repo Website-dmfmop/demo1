@@ -3,11 +3,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import ProgressBar from '../../ui/ProgressBar';
 import Button from '../../ui/Button';
+import SelfDeclarationCheckbox from '../../ui/SelfDeclarationCheckbox';
 
 const THEME_COLOR = '#000080';
 
 const CorporateOnboarding = () => {
     const [step, setStep] = useState(0);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
     const steps = ['Company Details', 'CSR Strategy', 'Contact Info'];
     const [formData, setFormData] = useState({
         companyName: '',
@@ -34,6 +36,10 @@ const CorporateOnboarding = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            alert('Please agree to the self-declaration before submitting.');
+            return;
+        }
         
         const data = new FormData();
         data.append('type', 'corporate');
@@ -42,6 +48,7 @@ const CorporateOnboarding = () => {
         data.append('geographies', formData.geographies);
         data.append('contactName', formData.contactName);
         data.append('contactEmail', formData.contactEmail);
+        data.append('declarationAccepted', String(declarationAccepted));
         
         if (Array.isArray(formData.focusSectors)) {
             data.append('focusSectors', formData.focusSectors.join(','));
@@ -69,6 +76,7 @@ const CorporateOnboarding = () => {
                     contactName: '',
                     contactEmail: ''
                 });
+                setDeclarationAccepted(false);
                 setStep(0);
             } else {
                 alert("Failed to submit application.");
@@ -203,6 +211,12 @@ const CorporateOnboarding = () => {
                                     </div>
                                 </div>
                             </div>
+                            <SelfDeclarationCheckbox
+                                id="csr-corp-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                className="pt-2"
+                            />
                         </div>
                     )}
                 </motion.div>

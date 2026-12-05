@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProgressBar from '../../ui/ProgressBar';
 import Button from '../../ui/Button';
+import SelfDeclarationCheckbox from '../../ui/SelfDeclarationCheckbox';
 import { useCSRContext } from '../../../context/CSRContext';
 
 const THEME_COLOR = '#FF9933';
@@ -36,6 +37,7 @@ const ProjectPitchForm = () => {
 
     const [errors, setErrors] = useState({});
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
 
     const handleInputChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -72,6 +74,7 @@ const ProjectPitchForm = () => {
             if (!formData.overheadCap) newErrors.overheadCap = "Overhead Cap must be selected";
         } else if (step === 3) {
             if (!formData.auditLayer) newErrors.auditLayer = "Select an audit verification layer";
+            if (!declarationAccepted) newErrors.declarationAccepted = "Please agree to the self-declaration before submitting";
         }
 
         setErrors(newErrors);
@@ -114,6 +117,7 @@ const ProjectPitchForm = () => {
             data.append('auditLayer', formData.auditLayer);
             data.append('taxExemptions', JSON.stringify(formData.taxExemptions));
             data.append('hasFCRA', formData.hasFCRA);
+            data.append('declarationAccepted', String(declarationAccepted));
             data.append('status', 'Pending');
             if (formData.pitchDeckFile) {
                 data.append('pitchDeck', formData.pitchDeckFile);
@@ -410,6 +414,20 @@ const ProjectPitchForm = () => {
                                     <input type="checkbox" name="hasFCRA" checked={formData.hasFCRA} onChange={handleInputChange} className="w-5 h-5 accent-[#FF9933]" />
                                     <span style={{ fontFamily: 'Inter, sans-serif' }} className="text-sm font-semibold text-gray-800">FCRA Certified (Foreign Funding)</span>
                                 </label>
+                            </div>
+
+                            <div className="mt-6">
+                                <SelfDeclarationCheckbox
+                                    id="csr-project-self-declaration"
+                                    checked={declarationAccepted}
+                                    onChange={(checked) => {
+                                        setDeclarationAccepted(checked);
+                                        if (errors.declarationAccepted) {
+                                            setErrors(prev => ({ ...prev, declarationAccepted: null }));
+                                        }
+                                    }}
+                                />
+                                {errorText('declarationAccepted')}
                             </div>
                         </div>
                     )}

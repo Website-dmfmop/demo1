@@ -24,6 +24,12 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'react-google-recaptcha',
+          message: 'Import SafeReCAPTCHA from src/components/ui/SafeReCAPTCHA instead of react-google-recaptcha directly.',
+        }],
+      }],
     },
   },
 ])

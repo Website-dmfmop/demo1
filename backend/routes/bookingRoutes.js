@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { verifyToken, restrictTo } = require('../middleware/auth');
 const { upload, privateUpload } = require('../middleware/upload');
-const { verifyCaptcha } = require('../middleware/validation');
+const { verifyCaptcha, isDeclarationAccepted } = require('../middleware/validation');
 const SlotBooking = require('../models/SlotBooking');
 
 const { validateObjectId } = require('../middleware/validation');
@@ -91,6 +91,9 @@ router.get('/api/slot-bookings/booked', async (req, res) => {
 
 router.post('/api/slot-bookings', verifyCaptcha, async (req, res) => {
     try {
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
         const { date, timeSlot } = req.body;
         
         // Check if already booked
@@ -104,7 +107,7 @@ router.post('/api/slot-bookings', verifyCaptcha, async (req, res) => {
             return res.status(400).json({ error: 'This time slot is already booked. Please choose another one.' });
         }
         
-        const newBooking = new SlotBooking(req.body);
+        const newBooking = new SlotBooking({ ...req.body, declarationAccepted: true });
         res.status(201).json(await newBooking.save());
     } catch (err) { res.status(400).json({ error: err.message }); }
 });

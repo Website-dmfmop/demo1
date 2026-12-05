@@ -3,12 +3,16 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ArrowLeft } from 'lucide-react';
+import SelfDeclarationCheckbox from '../components/ui/SelfDeclarationCheckbox';
+import { useLanguage } from '../context/LanguageContext';
 
 const inputClasses = "w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-[#000080] focus:ring-2 focus:ring-[#000080]/20 outline-none transition-all text-gray-800 bg-white";
 const errorClasses = "text-red-500 text-xs mt-1 absolute -bottom-5 left-1";
 const labelClasses = "block text-sm font-semibold text-gray-700 mb-2";
 
 const ExamRegistrationForm = ({ onSubmitSuccess }) => {
+    const { language } = useLanguage();
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
     const [formData, setFormData] = useState({
         fullName: '', email: '', mobileNumber: '', highestQualification: '',
         yearOfPassing: '', targetStream: [], currentCity: '', preferredMedium: '', intent: ''
@@ -46,6 +50,7 @@ const ExamRegistrationForm = ({ onSubmitSuccess }) => {
         if (formData.targetStream.length === 0) newErrors.targetStream = 'Select at least one Target Stream';
         if (!formData.currentCity.trim()) newErrors.currentCity = 'Current City/Location is required';
         if (!formData.preferredMedium) newErrors.preferredMedium = 'Preferred Medium is required';
+        if (!declarationAccepted) newErrors.declarationAccepted = 'Please agree to the self-declaration before submitting';
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -56,7 +61,7 @@ const ExamRegistrationForm = ({ onSubmitSuccess }) => {
         if (validateForm()) {
             setIsSubmitting(true);
             try {
-                const payload = { ...formData };
+                const payload = { ...formData, declarationAccepted };
                 // Using centralized API_URL
                 const response = await fetch(`${API_URL}/api/competitive-exam-admissions`, {
                     method: 'POST',
@@ -154,6 +159,20 @@ const ExamRegistrationForm = ({ onSubmitSuccess }) => {
                     <textarea name="intent" value={formData.intent} onChange={handleChange} rows={4} className={inputClasses} placeholder="Tell us about your goals..."></textarea>
                 </div>
                 <div className="pt-4">
+                    <div className="relative mb-6">
+                        <SelfDeclarationCheckbox
+                            id="exam-reg-self-declaration"
+                            checked={declarationAccepted}
+                            onChange={(checked) => {
+                                setDeclarationAccepted(checked);
+                                if (errors.declarationAccepted) {
+                                    setErrors(prev => ({ ...prev, declarationAccepted: null }));
+                                }
+                            }}
+                            language={language}
+                        />
+                        {errors.declarationAccepted && <span className={errorClasses}>{errors.declarationAccepted}</span>}
+                    </div>
                     <button type="submit" disabled={isSubmitting} className="w-full bg-[#000080] hover:bg-blue-900 text-white font-bold py-4 px-8 rounded-lg shadow-xl shadow-blue-900/30 transition-all flex justify-center items-center gap-2 text-lg">
                         {isSubmitting ? <><Loader2 className="animate-spin" size={24} /> Submitting...</> : 'Submit Registration'}
                     </button>

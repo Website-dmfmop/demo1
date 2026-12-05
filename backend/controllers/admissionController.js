@@ -1,6 +1,7 @@
 const Admission = require('../models/Admission');
 const CompetitiveExamAdmission = require('../models/CompetitiveExamAdmission');
 const Joinee = require('../models/Joinee');
+const { isDeclarationAccepted } = require('../middleware/validation');
 
 // --- Admissions ---
 exports.getAdmissions = async (req, res) => {
@@ -14,7 +15,10 @@ exports.getAdmissions = async (req, res) => {
 
 exports.createAdmission = async (req, res) => {
     try {
-        const newAdmission = new Admission(req.body);
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
+        const newAdmission = new Admission({ ...req.body, declarationAccepted: true });
         const savedAdmission = await newAdmission.save();
         res.status(201).json(savedAdmission);
     } catch (err) {
@@ -61,7 +65,10 @@ exports.getCompetitiveExamAdmissions = async (req, res) => {
 
 exports.createCompetitiveExamAdmission = async (req, res) => {
     try {
-        const newAdmission = new CompetitiveExamAdmission(req.body);
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
+        const newAdmission = new CompetitiveExamAdmission({ ...req.body, declarationAccepted: true });
         res.status(201).json(await newAdmission.save());
     } catch (err) { res.status(400).json({ error: err.message }); }
 };
@@ -98,7 +105,7 @@ exports.getJoinees = async (req, res) => {
 exports.createJoinee = async (req, res) => {
     try {
         const { name, email, phone, address, purpose, message, declarationAccepted } = req.body;
-        if (purpose === 'Member' && declarationAccepted !== true) {
+        if (!isDeclarationAccepted(declarationAccepted)) {
             return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
         }
         const newJoinee = new Joinee({
@@ -108,7 +115,7 @@ exports.createJoinee = async (req, res) => {
             address,
             purpose,
             message,
-            declarationAccepted: purpose === 'Member' ? Boolean(declarationAccepted) : false
+            declarationAccepted: true
         });
         const savedJoinee = await newJoinee.save();
         res.status(201).json(savedJoinee);

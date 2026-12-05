@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { verifyToken, restrictTo } = require('../middleware/auth');
 const { upload, privateUpload } = require('../middleware/upload');
-const { verifyCaptcha } = require('../middleware/validation');
+const { verifyCaptcha, isDeclarationAccepted } = require('../middleware/validation');
 const JobPosting = require('../models/JobPosting');
 const JobApplication = require('../models/JobApplication');
 
@@ -46,7 +46,10 @@ router.get('/api/job-applications', verifyToken, restrictTo('SUPER_ADMIN', 'DIRE
 
 router.post('/api/job-applications', verifyCaptcha, async (req, res) => {
     try {
-        const newApp = new JobApplication(req.body);
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
+        const newApp = new JobApplication({ ...req.body, declarationAccepted: true });
         res.status(201).json(await newApp.save());
     } catch (err) { res.status(400).json({ error: err.message }); }
 });

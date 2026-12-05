@@ -16,6 +16,7 @@ import { exportToCSV } from '../utils/exportUtils';
 import { SocketProvider } from '../context/SocketContext';
 
 import ErrorBoundary from '../components/ErrorBoundary';
+import SubmissionDateTime, { DeclarationBadge } from '../components/ui/SubmissionDateTime';
 
 import { API_URL, authFetch } from '../config/api';
 
@@ -145,8 +146,10 @@ const Admin = () => {
     setIsMobileMenuOpen(false);
     setExportHandler(null); // Reset on tab change
     sessionStorage.setItem('admin_active_tab', activeTab);
-    fetchData();
-  }, [activeTab]);
+    if (isAuthenticated) {
+      fetchData();
+    }
+  }, [activeTab, isAuthenticated]);
 
   const handleApiResponse = async (res, entityName) => {
     if (res.status === 401) {
@@ -532,6 +535,25 @@ const Admin = () => {
       }
   };
 
+  const completeLogin = (data) => {
+      sessionStorage.setItem('adminToken', data.token);
+      sessionStorage.setItem('adminUser', JSON.stringify(data.user));
+      setCurrentUser(data.user);
+
+      const isSuperAdminOrDirector = (data.user.role === 'SUPER_ADMIN' || data.user.role === 'DIRECTOR');
+      if (!isSuperAdminOrDirector) {
+          window.location.href = '/workspace';
+          return;
+      }
+      const defaultTab = 'admissions';
+      setActiveTab(defaultTab);
+      sessionStorage.setItem('admin_active_tab', defaultTab);
+
+      setIsAuthenticated(true);
+      setLoginStep('credentials');
+      setOtp('');
+  };
+
   const handleLogin = async (e) => {
       if (e) e.preventDefault();
       try {
@@ -542,7 +564,9 @@ const Admin = () => {
           });
           const data = await res.json();
           if (res.ok) {
-              if (data.step === 'otp_required') {
+              if (data.token && data.user) {
+                  completeLogin(data);
+              } else if (data.step === 'otp_required') {
                   setTempToken(data.tempToken);
                   setMaskedEmail(data.email);
                   setLoginStep('otp');
@@ -566,22 +590,7 @@ const Admin = () => {
           });
           const data = await res.json();
           if (res.ok) {
-              sessionStorage.setItem('adminToken', data.token);
-              sessionStorage.setItem('adminUser', JSON.stringify(data.user));
-              setCurrentUser(data.user);
-              
-              const isSuperAdminOrDirector = (data.user.role === 'SUPER_ADMIN' || data.user.role === 'DIRECTOR');
-              if (!isSuperAdminOrDirector) {
-                  window.location.href = '/workspace';
-                  return;
-              }
-              const defaultTab = 'admissions';
-              setActiveTab(defaultTab);
-              sessionStorage.setItem('admin_active_tab', defaultTab);
-              
-              setIsAuthenticated(true);
-              setLoginStep('credentials');
-              setOtp('');
+              completeLogin(data);
           } else {
               alert(data.error || 'Invalid OTP');
               if (data.error && data.error.includes('expired')) {
@@ -1271,7 +1280,7 @@ const Admin = () => {
                                                 <th className="px-6 py-4 border-b border-gray-200">Course</th>
                                                 <th className="px-6 py-4 border-b border-gray-200">Contact Info</th>
                                                 <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                                <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                                <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                                 <th className="px-6 py-4 border-b border-gray-200 text-center">Full Data</th>
                                                 <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                             </tr>
@@ -1317,7 +1326,7 @@ const Admin = () => {
                                                             {admStatus}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{new Date(adm.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap"><SubmissionDateTime value={adm.createdAt} /></td>
                                                     <td className="px-6 py-4 text-center">
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setSelectedAdmissionDetails(adm); }}
@@ -1374,7 +1383,7 @@ const Admin = () => {
                                         <th className="px-6 py-4 border-b border-gray-200">Session</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Contact Info</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                        <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                        <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Full Data</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                     </tr>
@@ -1419,7 +1428,7 @@ const Admin = () => {
                                                     {admStatus}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{new Date(adm.createdAt).toLocaleDateString()}</td>
+                                            <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap"><SubmissionDateTime value={adm.createdAt} /></td>
                                             <td className="px-6 py-4 text-center">
                                                 <button 
                                                     onClick={(e) => { e.stopPropagation(); setSelectedAdmissionDetails(adm); }}
@@ -1513,7 +1522,7 @@ const Admin = () => {
                                                             {admStatus}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-500 text-xs">{new Date(adm.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap"><SubmissionDateTime value={adm.createdAt} /></td>
                                                     <td className="px-6 py-4 text-center relative pointer-events-auto">
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setActionMenuOpenId(actionMenuOpenId === adm._id ? null : adm._id); }}
@@ -2289,9 +2298,7 @@ const Admin = () => {
                                                                 <div className="font-bold text-gray-800">{joinee.name}</div>
                                                                 <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                                                     <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded w-fit">Goal: {joinee.purpose}</div>
-                                                                    {joinee.declarationAccepted && (
-                                                                        <div className="text-[10px] text-green-700 font-bold uppercase tracking-wider bg-green-50 border border-green-200 px-2 py-0.5 rounded w-fit">Declared</div>
-                                                                    )}
+                                                                    <DeclarationBadge accepted={joinee.declarationAccepted} />
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -2313,12 +2320,7 @@ const Admin = () => {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">
-                                                        {joinee.createdAt ? (
-                                                            <div>
-                                                                <div className="font-medium text-gray-700">{new Date(joinee.createdAt).toLocaleDateString()}</div>
-                                                                <div className="text-[11px] text-gray-400">{new Date(joinee.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                                                            </div>
-                                                        ) : '-'}
+                                                        <SubmissionDateTime value={joinee.createdAt} />
                                                     </td>
                                                     <td className="px-6 py-4 text-center relative pointer-events-auto">
                                                         <button 
@@ -2391,7 +2393,10 @@ const Admin = () => {
                                                             </div>
                                                             <div>
                                                                 <div className="font-bold text-gray-800">{member.name}</div>
-                                                                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded w-fit mt-1">{member.occupation}</div>
+                                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                                    <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded w-fit">{member.occupation}</div>
+                                                                    <DeclarationBadge accepted={member.declarationAccepted} />
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -2406,7 +2411,7 @@ const Admin = () => {
                                                             {jStatus}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{new Date(member.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap"><SubmissionDateTime value={member.createdAt} /></td>
                                                     <td className="px-6 py-4 text-center relative pointer-events-auto">
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setActionMenuOpenId(actionMenuOpenId === member._id ? null : member._id); }}
@@ -2536,7 +2541,7 @@ const Admin = () => {
                                             <th className="px-6 py-4">Applicant</th>
                                             <th className="px-6 py-4">Job Role</th>
                                             <th className="px-6 py-4">Contact</th>
-                                            <th className="px-6 py-4">Date</th>
+                                            <th className="px-6 py-4">Date & Time</th>
                                             <th className="px-6 py-4">Status</th>
                                             <th className="px-6 py-4 text-right">Actions</th>
                                         </tr>
@@ -2557,7 +2562,7 @@ const Admin = () => {
                                                         <div className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">mail</span> {app.email}</div>
                                                         <div className="flex items-center gap-1 mt-1"><span className="material-symbols-outlined text-[14px]">call</span> {app.phone}</div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-500">{new Date(app.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap"><SubmissionDateTime value={app.createdAt} /></td>
                                                     <td className="px-6 py-4">
                                                         <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                                                             app.status === 'Pending' ? 'bg-orange-100 text-orange-700' :
@@ -2646,7 +2651,7 @@ const Admin = () => {
                                             <th className="px-6 py-4 border-b border-gray-200">Country</th>
                                             <th className="px-6 py-4 border-b border-gray-200">Proposal</th>
                                             <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                            <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                            <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                             <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -2703,7 +2708,7 @@ const Admin = () => {
                                                         <td className="px-6 py-4">
                                                             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${statusColor}`}>{pStatus}</span>
                                                         </td>
-                                                        <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">{new Date(partner.createdAt).toLocaleDateString()}</td>
+                                                        <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap"><SubmissionDateTime value={partner.createdAt} /></td>
                                                         <td className="px-6 py-4 text-right relative">
                                                             <button onClick={(e) => { e.stopPropagation(); setActionMenuOpenId(actionMenuOpenId === partner._id ? null : partner._id); }} className={`p-1.5 rounded-lg transition-colors ${actionMenuOpenId === partner._id ? 'bg-gray-200 text-gray-800' : 'text-gray-400 hover:bg-gray-100'}`}>
                                                                 <span className="material-symbols-outlined text-[20px]">more_vert</span>
@@ -2811,7 +2816,7 @@ const Admin = () => {
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${statusColor}`}>{booking.status}</span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">{new Date(booking.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap"><SubmissionDateTime value={booking.createdAt} /></td>
                                                     <td className="px-6 py-4 text-right relative">
                                                         <button onClick={(e) => { e.stopPropagation(); setActionMenuOpenId(actionMenuOpenId === booking._id ? null : booking._id); }} className={`p-1.5 rounded-lg transition-colors ${actionMenuOpenId === booking._id ? 'bg-gray-200 text-gray-800' : 'text-gray-400 hover:bg-gray-100'}`}>
                                                             <span className="material-symbols-outlined text-[20px]">more_vert</span>
@@ -2869,7 +2874,7 @@ const Admin = () => {
                           {partner.status || 'pending'}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">{new Date(partner.createdAt).toLocaleDateString()}</td>
+                      <td className="p-4 text-xs text-gray-500 whitespace-nowrap"><SubmissionDateTime value={partner.createdAt} /></td>
                       <td className="p-4">
                         <div className="flex items-center gap-2">
                           <button onClick={() => setSelectedCsrPartnerDetails(partner)} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg transition-colors" title="View Details">

@@ -16,6 +16,7 @@ const partnerRequestSchema = new mongoose.Schema({
     purposeOfPartnership: { type: String, required: true },
     partnershipType: { type: String, required: true }, // e.g., Strategic, Funding, Technical, CSR
     pdfFile: { type: String }, // path to uploaded document
+    declarationAccepted: { type: Boolean, default: false },
     // Status
     status: { type: String, default: 'Pending' }, // Pending, Under Review, Approved, Rejected
     createdAt: { type: Date, default: Date.now }

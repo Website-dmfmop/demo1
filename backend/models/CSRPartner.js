@@ -24,7 +24,8 @@ const csrPartnerSchema = new mongoose.Schema({
     contactPerson: String,
     
     // File upload path
-    supportingDocument: String
+    supportingDocument: String,
+    declarationAccepted: { type: Boolean, default: false }
 });
 
 module.exports = mongoose.model('CSRPartner', csrPartnerSchema);

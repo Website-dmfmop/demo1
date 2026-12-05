@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { commonTranslations } from '../translations/common';
-import ReCAPTCHA from "react-google-recaptcha";
+import ReCAPTCHA from "../components/ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "../components/ui/SelfDeclarationCheckbox";
 
 import { API_URL } from '../config/api';
 
@@ -10,6 +11,7 @@ const DmfMemberForm = () => {
     const t = commonTranslations[language] || commonTranslations['en'];
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [captchaToken, setCaptchaToken] = useState(null);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -25,6 +27,10 @@ const DmfMemberForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            alert(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+            return;
+        }
         if (!captchaToken) {
             alert(language === 'hi' ? 'कृपया सत्यापित करें कि आप रोबोट नहीं हैं।' : 'Please verify that you are not a robot.');
             return;
@@ -42,6 +48,7 @@ const DmfMemberForm = () => {
             payload.append('country', formData.country);
             payload.append('occupation', formData.occupation);
             payload.append('message', formData.message);
+            payload.append('declarationAccepted', String(declarationAccepted));
             payload.append('captchaToken', captchaToken);
 
             const res = await fetch(`${API_URL}/api/dmf-members`, {
@@ -52,6 +59,7 @@ const DmfMemberForm = () => {
             if (res.ok) {
                 alert(language === 'hi' ? 'DMF सदस्य बनने की इच्छा के लिए धन्यवाद! आपका अनुरोध जमा हो गया है।' : 'Thank you for wanting to become a DMF Member! Your request has been submitted.');
                 setFormData({ name: '', email: '', phone: '', address: '', city: '', state: '', country: '', occupation: '', message: '' });
+                setDeclarationAccepted(false);
             } else {
                 let errMsg = 'Unknown error';
                 try {
@@ -241,6 +249,13 @@ const DmfMemberForm = () => {
                             </div>
 
 
+
+                            <SelfDeclarationCheckbox
+                                id="dmf-member-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                language={language}
+                            />
 
                             {/* CAPTCHA */}
                             <div className="flex justify-center pt-2">

@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { subPageTranslations } from '../translations/subPages';
 import ReCAPTCHA from "../components/ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "../components/ui/SelfDeclarationCheckbox";
 
 import { API_URL } from '../config/api';
 
@@ -38,7 +39,7 @@ const JoinUs = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (purpose === 'Member' && !declarationAccepted) {
+        if (!declarationAccepted) {
             alert(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
             return;
         }
@@ -52,7 +53,7 @@ const JoinUs = () => {
             const payload = {
                 ...formData,
                 purpose,
-                declarationAccepted: purpose === 'Member' ? declarationAccepted : false,
+                declarationAccepted,
                 captchaToken
             };
             const res = await fetch(`${API_URL}/api/joinees`, {
@@ -156,35 +157,13 @@ const JoinUs = () => {
                             ></textarea>
                         </div>
 
-                        {purpose === 'Member' && (
-                            <div className="pt-2">
-                                <p className="block text-sm font-bold text-gray-700 mb-2">
-                                    {language === 'hi' ? 'स्व-घोषणा' : 'Self-Declaration'} <span className="text-red-500">*</span>
-                                </p>
-                                <label
-                                    htmlFor="mop-self-declaration"
-                                    className={`flex items-start gap-3.5 p-4 rounded-xl border cursor-pointer transition-all select-none ${
-                                        declarationAccepted
-                                            ? 'bg-primary/5 border-primary shadow-sm'
-                                            : 'bg-surface-container-lowest border-outline-variant/50 hover:border-primary/50'
-                                    }`}
-                                >
-                                    <input
-                                        id="mop-self-declaration"
-                                        type="checkbox"
-                                        required
-                                        checked={declarationAccepted}
-                                        onChange={e => setDeclarationAccepted(e.target.checked)}
-                                        className="mt-1 h-5 w-5 rounded border-gray-300 text-primary accent-primary focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
-                                    />
-                                    <span className="text-sm text-gray-700 leading-relaxed">
-                                        {language === 'hi'
-                                            ? 'मैं सकारात्मकता के आंदोलन (Movement of Positivity) तथा इसके मिशन को फैलाने के लिए स्थापित डॉ. ज्ञानेश्वर मुळे फाउंडेशन के लक्ष्यों, उद्देश्यों और कार्यक्रमों के प्रति ईमानदार रहूँगा/रहूँगी।'
-                                            : 'I shall remain honest with the aims, objectives and programmes of Movement of Positivity and the Dr Dnyaneshwar Mulay Foundation that was started to spread the Mission of Movement of Positivity.'}
-                                    </span>
-                                </label>
-                            </div>
-                        )}
+                        <SelfDeclarationCheckbox
+                            id="join-us-self-declaration"
+                            checked={declarationAccepted}
+                            onChange={setDeclarationAccepted}
+                            language={language}
+                            className="pt-2"
+                        />
 
                         {/* CAPTCHA */}
                         <div className="flex justify-center pt-2">

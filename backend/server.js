@@ -4,9 +4,9 @@ const { validateEnv } = require('./config/env');
 validateEnv();
 
 const { verifyToken, restrictTo } = require('./middleware/auth');
-const { verifyCaptcha } = require('./middleware/validation');
+const { verifyCaptcha, isDeclarationAccepted } = require('./middleware/validation');
 const mongoose = require('mongoose');
-const { expressCors, getAllowedOrigins } = require('./config/cors');
+const { expressCors, getAllowedOrigins, corsOriginValidator } = require('./config/cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -30,7 +30,7 @@ const PORT = process.env.PORT || 5000;
 
 const io = new Server(server, {
     cors: {
-        origin: getAllowedOrigins(),
+        origin: corsOriginValidator,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
     }
 });
@@ -270,8 +270,11 @@ app.get('/api/dmf-members', async (req, res) => {
 
 app.post('/api/dmf-members', upload.single('screenshotUrl'), verifyCaptcha, async (req, res) => {
     try {
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
         const DmfMember = require('./models/DmfMember');
-        const data = { ...req.body };
+        const data = { ...req.body, declarationAccepted: true };
         if (req.file) data.screenshotUrl = '/uploads/' + req.file.filename;
         const newMember = new DmfMember(data);
         res.status(201).json(await newMember.save());

@@ -10,6 +10,7 @@ const competitiveExamAdmissionSchema = new mongoose.Schema({
     currentCity: { type: String, required: true },
     preferredMedium: { type: String, required: true },
     intent: { type: String },
+    declarationAccepted: { type: Boolean, default: false },
     status: { type: String, enum: ['Pending', 'Under Review', 'Approved', 'Rejected'], default: 'Pending' },
     createdAt: { type: Date, default: Date.now }
 });

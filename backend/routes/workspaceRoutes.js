@@ -35,6 +35,27 @@ const scrubSystemAccount = (user) => {
     };
 };
 
+const buildAuthResponse = (user) => {
+    const token = jwt.sign(
+        { id: user._id, role: user.role, loginId: user.loginId, name: user.name, isSystemAccount: user.isSystemAccount },
+        process.env.JWT_SECRET,
+        { expiresIn: '72h' }
+    );
+    return {
+        token,
+        user: {
+            id: user._id,
+            role: user.role,
+            loginId: user.loginId,
+            name: user.name,
+            isSystemAccount: user.isSystemAccount,
+            email: user.email,
+            phone: user.phone,
+            profileImage: user.profileImage
+        }
+    };
+};
+
 // --- AUTH ---
 router.post('/login', async (req, res) => {
     try {
@@ -45,6 +66,11 @@ router.post('/login', async (req, res) => {
         
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(401).json({ error: 'Invalid credentials' });
+
+        // SUPER_ADMIN logs in directly with loginId + password (no SMTP OTP step)
+        if (user.role === 'SUPER_ADMIN') {
+            return res.json(buildAuthResponse(user));
+        }
 
         if (!user.email) {
             return res.status(401).json({ error: 'No email configured for this account. Please contact an administrator.' });
@@ -119,25 +145,7 @@ router.post('/login/verify-otp', async (req, res) => {
 
         await OTP.deleteMany({ userId: user._id });
 
-        const token = jwt.sign(
-            { id: user._id, role: user.role, loginId: user.loginId, name: user.name, isSystemAccount: user.isSystemAccount }, 
-            process.env.JWT_SECRET, 
-            { expiresIn: '72h' }
-        );
-        
-        res.json({ 
-            token, 
-            user: { 
-                id: user._id, 
-                role: user.role, 
-                loginId: user.loginId, 
-                name: user.name, 
-                isSystemAccount: user.isSystemAccount,
-                email: user.email,
-                phone: user.phone,
-                profileImage: user.profileImage
-            } 
-        });
+        res.json(buildAuthResponse(user));
     } catch (err) {
         res.status(500).json({ error: 'Internal Server Error' });
     }

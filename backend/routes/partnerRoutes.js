@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { verifyToken, restrictTo } = require('../middleware/auth');
 const { upload, privateUpload } = require('../middleware/upload');
-const { verifyCaptcha } = require('../middleware/validation');
+const { verifyCaptcha, isDeclarationAccepted } = require('../middleware/validation');
 const PartnerRequest = require('../models/PartnerRequest');
 
 const { validateObjectId } = require('../middleware/validation');
@@ -52,7 +52,10 @@ router.get('/api/partner-requests', verifyToken, restrictTo('SUPER_ADMIN', 'DIRE
 
 router.post('/api/partner-requests', privateUpload.single('pdfFile'), verifyCaptcha, async (req, res) => {
     try {
-        const data = { ...req.body };
+        if (!isDeclarationAccepted(req.body.declarationAccepted)) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
+        const data = { ...req.body, declarationAccepted: true };
         if (req.file) data.pdfFile = '/api/private-uploads/' + req.file.filename;
         const newPartner = new PartnerRequest(data);
         res.status(201).json(await newPartner.save());

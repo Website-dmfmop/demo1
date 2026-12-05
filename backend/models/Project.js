@@ -22,6 +22,7 @@ const ProjectSchema = new mongoose.Schema({
     taxExemptions: { type: [String], default: [] },
     hasFCRA: { type: Boolean, default: false },
     pitchDeck: { type: String, default: '' },
+    declarationAccepted: { type: Boolean, default: false },
     status: { type: String, enum: ['Pending', 'Approved', 'Rejected', 'Active', 'Completed'], default: 'Pending' }
 }, { timestamps: true });
 

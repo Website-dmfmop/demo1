@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { subPageTranslations } from '../translations/subPages';
 import ReCAPTCHA from "../components/ui/SafeReCAPTCHA";
+import SelfDeclarationCheckbox from "../components/ui/SelfDeclarationCheckbox";
 
 import { API_URL } from '../config/api';
 
@@ -16,6 +17,7 @@ const JobPlacement = () => {
     const [selectedJob, setSelectedJob] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [captchaToken, setCaptchaToken] = useState(null);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
     const [enrollForm, setEnrollForm] = useState({
         name: '',
         email: '',
@@ -38,11 +40,16 @@ const JobPlacement = () => {
 
     const openEnrollModal = (job) => {
         setSelectedJob(job);
+        setDeclarationAccepted(false);
         setShowEnrollModal(true);
     };
 
     const handleEnrollSubmit = async (e) => {
         e.preventDefault();
+        if (!declarationAccepted) {
+            alert(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+            return;
+        }
         if (!captchaToken) {
             alert('Please verify that you are not a robot.');
             return;
@@ -56,6 +63,7 @@ const JobPlacement = () => {
                 email: enrollForm.email,
                 phone: enrollForm.phone,
                 message: enrollForm.message,
+                declarationAccepted,
                 captchaToken
             };
 
@@ -69,6 +77,7 @@ const JobPlacement = () => {
                 alert(`Application Successful!\n\nYour application for ${selectedJob.jobRole} has been submitted. Our team will contact you shortly.`);
                 setShowEnrollModal(false);
                 setEnrollForm({ name: '', email: '', phone: '', message: '' });
+                setDeclarationAccepted(false);
             } else {
                 alert('Application failed. Please try again.');
             }
@@ -197,6 +206,13 @@ const JobPlacement = () => {
                                 <textarea value={enrollForm.message} onChange={e => setEnrollForm({...enrollForm, message: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all resize-none" rows="3" placeholder="Why are you a good fit?"></textarea>
                             </div>
                             
+                            <SelfDeclarationCheckbox
+                                id="job-placement-self-declaration"
+                                checked={declarationAccepted}
+                                onChange={setDeclarationAccepted}
+                                language={language}
+                            />
+
                             {/* CAPTCHA */}
                             <div className="flex justify-center">
                                 <ReCAPTCHA
