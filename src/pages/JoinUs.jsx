@@ -14,6 +14,7 @@ const JoinUs = () => {
     const [purpose, setPurpose] = useState(searchParams.get('purpose') || 'Volunteer');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [captchaToken, setCaptchaToken] = useState(null);
+    const [declarationAccepted, setDeclarationAccepted] = useState(false);
 
     // Redirect to dedicated partner page
     useEffect(() => {
@@ -32,10 +33,15 @@ const JoinUs = () => {
     useEffect(() => {
         const p = searchParams.get('purpose');
         if (p) setPurpose(p);
+        setDeclarationAccepted(false);
     }, [searchParams]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (purpose === 'Member' && !declarationAccepted) {
+            alert(language === 'hi' ? 'कृपया आगे बढ़ने के लिए स्व-घोषणा से सहमत हों।' : 'Please agree to the self-declaration before submitting.');
+            return;
+        }
         if (!captchaToken) {
             alert(language === 'hi' ? 'कृपया सत्यापित करें कि आप रोबोट नहीं हैं।' : 'Please verify that you are not a robot.');
             return;
@@ -43,7 +49,12 @@ const JoinUs = () => {
         setIsSubmitting(true);
 
         try {
-            const payload = { ...formData, purpose, captchaToken };
+            const payload = {
+                ...formData,
+                purpose,
+                declarationAccepted: purpose === 'Member' ? declarationAccepted : false,
+                captchaToken
+            };
             const res = await fetch(`${API_URL}/api/joinees`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -55,6 +66,7 @@ const JoinUs = () => {
                 const displayPurposeHi = purpose === 'Member' ? 'MOP सदस्य' : (purpose === 'Volunteer' ? 'स्वयंसेवक' : purpose);
                 alert(language === 'hi' ? `${displayPurposeHi} बनने की इच्छा के लिए धन्यवाद! आपका अनुरोध जमा हो गया है। हम जल्द ही आपसे संपर्क करेंगे।` : `Thank you for wanting to become a ${displayPurpose}! Your request has been submitted. We will contact you soon.`);
                 setFormData({ name: '', email: '', phone: '', address: '', message: '' });
+                setDeclarationAccepted(false);
             } else {
                 let errMsg = 'Unknown error';
                 try {
@@ -143,6 +155,36 @@ const JoinUs = () => {
                                 placeholder={language === 'hi' ? `हमें बताएं कि आप ${purpose === 'Member' ? 'MOP सदस्य' : (purpose === 'Volunteer' ? 'स्वयंसेवक' : purpose)} बनने के लिए क्यों प्रेरित हैं...` : `Tell us a little about your motivation to become a ${purpose === 'Member' ? 'MOP member' : purpose.toLowerCase()}...`}
                             ></textarea>
                         </div>
+
+                        {purpose === 'Member' && (
+                            <div className="pt-2">
+                                <p className="block text-sm font-bold text-gray-700 mb-2">
+                                    {language === 'hi' ? 'स्व-घोषणा' : 'Self-Declaration'} <span className="text-red-500">*</span>
+                                </p>
+                                <label
+                                    htmlFor="mop-self-declaration"
+                                    className={`flex items-start gap-3.5 p-4 rounded-xl border cursor-pointer transition-all select-none ${
+                                        declarationAccepted
+                                            ? 'bg-primary/5 border-primary shadow-sm'
+                                            : 'bg-surface-container-lowest border-outline-variant/50 hover:border-primary/50'
+                                    }`}
+                                >
+                                    <input
+                                        id="mop-self-declaration"
+                                        type="checkbox"
+                                        required
+                                        checked={declarationAccepted}
+                                        onChange={e => setDeclarationAccepted(e.target.checked)}
+                                        className="mt-1 h-5 w-5 rounded border-gray-300 text-primary accent-primary focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
+                                    />
+                                    <span className="text-sm text-gray-700 leading-relaxed">
+                                        {language === 'hi'
+                                            ? 'मैं सकारात्मकता के आंदोलन (Movement of Positivity) तथा इसके मिशन को फैलाने के लिए स्थापित डॉ. ज्ञानेश्वर मुळे फाउंडेशन के लक्ष्यों, उद्देश्यों और कार्यक्रमों के प्रति ईमानदार रहूँगा/रहूँगी।'
+                                            : 'I shall remain honest with the aims, objectives and programmes of Movement of Positivity and the Dr Dnyaneshwar Mulay Foundation that was started to spread the Mission of Movement of Positivity.'}
+                                    </span>
+                                </label>
+                            </div>
+                        )}
 
                         {/* CAPTCHA */}
                         <div className="flex justify-center pt-2">

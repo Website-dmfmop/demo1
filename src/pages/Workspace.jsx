@@ -1395,7 +1395,7 @@ const Workspace = () => {
                                         <th className="px-6 py-4 border-b border-gray-200">Target Streams</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Background</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                        <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                        <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -1479,7 +1479,7 @@ const Workspace = () => {
                                         <th className="px-6 py-4 border-b border-gray-200">Donor Details</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Amount</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                        <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                        <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -2183,7 +2183,7 @@ const Workspace = () => {
                                         <th className="px-6 py-4 border-b border-gray-200">Contact Details</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Message</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                        <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                        <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -2207,7 +2207,12 @@ const Workspace = () => {
                                                             </div>
                                                             <div>
                                                                 <div className="font-bold text-gray-800">{joinee.name}</div>
-                                                                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded w-fit mt-1">Goal: {joinee.purpose}</div>
+                                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                                    <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded w-fit">Goal: {joinee.purpose}</div>
+                                                                    {joinee.declarationAccepted && (
+                                                                        <div className="text-[10px] text-green-700 font-bold uppercase tracking-wider bg-green-50 border border-green-200 px-2 py-0.5 rounded w-fit">Declared</div>
+                                                                    )}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -2227,7 +2232,14 @@ const Workspace = () => {
                                                             {jStatus}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{new Date(joinee.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">
+                                                        {joinee.createdAt ? (
+                                                            <div>
+                                                                <div className="font-medium text-gray-700">{new Date(joinee.createdAt).toLocaleDateString()}</div>
+                                                                <div className="text-[11px] text-gray-400">{new Date(joinee.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                                            </div>
+                                                        ) : '-'}
+                                                    </td>
                                                     <td className="px-6 py-4 text-center relative pointer-events-auto">
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setActionMenuOpenId(actionMenuOpenId === joinee._id ? null : joinee._id); }}
@@ -2275,7 +2287,7 @@ const Workspace = () => {
                                         <th className="px-6 py-4 border-b border-gray-200">Name & Occupation</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Contact Details</th>
                                         <th className="px-6 py-4 border-b border-gray-200">Status</th>
-                                        <th className="px-6 py-4 border-b border-gray-200">Date</th>
+                                        <th className="px-6 py-4 border-b border-gray-200">Date & Time</th>
                                         <th className="px-6 py-4 border-b border-gray-200 text-center">Actions</th>
                                     </tr>
                                 </thead>

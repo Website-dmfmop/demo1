@@ -7,6 +7,7 @@ const joineeSchema = new mongoose.Schema({
     address: { type: String, required: true },
     purpose: { type: String, required: true }, // e.g., Volunteer, Member, Partner
     message: { type: String },
+    declarationAccepted: { type: Boolean, default: false },
     status: { type: String, default: 'Pending' }, // Pending, Contacted, Approved, Rejected etc.
     createdAt: { type: Date, default: Date.now }
 });

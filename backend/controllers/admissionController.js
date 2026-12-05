@@ -97,7 +97,19 @@ exports.getJoinees = async (req, res) => {
 
 exports.createJoinee = async (req, res) => {
     try {
-        const newJoinee = new Joinee(req.body);
+        const { name, email, phone, address, purpose, message, declarationAccepted } = req.body;
+        if (purpose === 'Member' && declarationAccepted !== true) {
+            return res.status(400).json({ error: 'Please agree to the self-declaration before submitting.' });
+        }
+        const newJoinee = new Joinee({
+            name,
+            email,
+            phone,
+            address,
+            purpose,
+            message,
+            declarationAccepted: purpose === 'Member' ? Boolean(declarationAccepted) : false
+        });
         const savedJoinee = await newJoinee.save();
         res.status(201).json(savedJoinee);
     } catch (err) {
